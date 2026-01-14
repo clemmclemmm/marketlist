@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Market List</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>Market List</h1>
+            <div class="header-actions">
+                <span id="total-price-display">0.00 €</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="app-container">
+        <!-- Section: Ma Liste -->
+        <section id="view-list" class="view active">
+            <div id="shopping-list-container">
+                <!-- Les catégories et items seront injectés ici -->
+            </div>
+            <div class="empty-state" id="empty-state-msg">
+                Votre liste est vide.
+            </div>
+
+            <div class="list-footer-actions">
+                <button id="secure-clear-btn" class="danger-btn-outline">Tout supprimer</button>
+            </div>
+
+            <!-- Espace pour ne pas être caché par la barre de recherche -->
+            <div style="height: 120px;"></div>
+        </section>
+
+        <!-- Section: Suggestions -->
+        <section id="view-suggestions" class="view">
+            <div class="explorer-header">
+                <h2>Suggestions</h2>
+                <p class="subtitle">Basé sur vos habitudes</p>
+            </div>
+            <div id="suggestions-container" class="grid-container">
+                <!-- Suggestions injected here -->
+            </div>
+            <div style="height: 80px;"></div>
+        </section>
+
+        <!-- Section: Explorer -->
+        <section id="view-explorer" class="view">
+            <div class="explorer-header">
+                <h2>Catalogue</h2>
+                <p class="subtitle">Produits populaires & Prix moyens</p>
+            </div>
+            <div id="explorer-categories">
+                <!-- Catégories génériques injectées ici -->
+            </div>
+            <div style="height: 80px;"></div>
+        </section>
+
+        <!-- Section: Réglages -->
+        <section id="view-settings" class="view">
+            <div class="settings-container">
+                <h2>Réglages</h2>
+                <div class="setting-item">
+                    <label for="language-select">Langue</label>
+                    <select id="language-select">
+                        <option value="fr">Français</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+                <div class="setting-info">
+                    <p>Market List v2.1</p>
+                    <p>Offline-First & Smart Prices</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Input Bar (Visible uniquement sur Ma Liste) -->
+    <div class="input-bar" id="main-input-bar">
+        <button id="mic-btn" class="icon-btn" aria-label="Dictée">🎙️</button>
+        <div class="input-wrapper">
+            <input type="text" id="item-input" placeholder="Chercher un produit..." autocomplete="off">
+            <div id="autocomplete-results" class="autocomplete-dropdown hidden"></div>
+        </div>
+        <button id="scan-btn" class="icon-btn secondary" aria-label="Scan">📷</button>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-tab-bar">
+        <button class="nav-btn active" data-target="view-list">
+            <span class="nav-icon">🛒</span>
+            <span class="nav-label">Ma Liste</span>
+        </button>
+        <button class="nav-btn" data-target="view-suggestions">
+            <span class="nav-icon">💡</span>
+            <span class="nav-label">Idées</span>
+        </button>
+        <button class="nav-btn" data-target="view-explorer">
+            <span class="nav-icon">🔍</span>
+            <span class="nav-label">Explorer</span>
+        </button>
+        <button class="nav-btn" data-target="view-settings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">Réglages</span>
+        </button>
+    </nav>
+
+    <!-- Modal Produit Personnalisé -->
+    <div id="custom-product-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Nouveau Produit</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="custom-product-form">
+                <div class="form-group">
+                    <label>Nom</label>
+                    <input type="text" id="custom-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Rayon</label>
+                    <select id="custom-category">
+                        <!-- Rempli par JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Prix Estimé (€)</label>
+                    <input type="number" id="custom-price" step="0.01" min="0">
+                </div>
+                <button type="submit" class="primary-btn">Ajouter</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Global Loader (Cabbage) -->
+    <div id="global-loader" class="loader-overlay hidden">
+        <div class="cabbage-loader">
+            <div class="cabbage-leaf"></div>
+            <div class="cabbage-leaf"></div>
+            <div class="cabbage-leaf"></div>
+            <div class="cabbage-core"></div>
+        </div>
+        <p>Chargement...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
